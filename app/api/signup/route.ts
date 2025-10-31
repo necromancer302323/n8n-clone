@@ -11,7 +11,7 @@ export async function POST(req: NextRequest) {
       },
     });
     return NextResponse.json({
-      message: "hello",
+      message: "user signed up",
     });
   } catch (err) {
     console.log(err);

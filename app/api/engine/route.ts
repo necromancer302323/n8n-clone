@@ -13,11 +13,12 @@ export async function POST(req:NextRequest) {
           edges:true
         }
       })
-      if(workflow){
-           const parsedData= JSON.parse(workflow.nodes)
+      if(Array.isArray(workflow?.nodes)){
+
         for(let i=0;i<workflow.nodes.length;i++){
             if(i==1){
-        await axios.get(parsedData[i].metadata);
+              //@ts-ignore
+        await axios.get(workflow.nodes[i].metadata);
             }
         }
        return NextResponse.json("done workflow")

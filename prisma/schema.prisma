@@ -14,26 +14,51 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-model User{
-   id String @id @default(uuid())
-   email String @unique
-   password String
-   workflow Workflow[]
+model User {
+  id       String     @id @default(uuid())
+  email    String     @unique
+  password String
+  workflow Workflow[]
 }
-model Workflow{
-  id String @id @default(uuid())
+
+model Workflow {
+  id     String @id @default(uuid())
   userId String
-  user User @relation(fields: [userId],references: [id])
-  nodes Json
-  edges Json
+  user   User   @relation(fields: [userId], references: [id])
+  // trigger Trigger?
+  nodes  Json
+  edges  Json
 }
 
-model Nodes{
-  id String @id @default(uuid())
-  name String
-  X_position String
-  Y_position String
+model Nodes {
+  id              String @id @default(uuid())
+  position        Json
+  metadata        String
+  availableNodeId String
+  // availableNodeTypes AvailableNodeTypes @relation(fields: [availableNodeId], references: [id])
+  workflowId      String
+  // workflow           Workflow           @relation(fields: [workflowId], references: [id])
 }
 
+model Trigger {
+  id                 String @id @default(uuid())
+  position           Json
+  availableTriggerId String
+  // availableTriggerTypes AvailableTriggerTypes @relation(fields: [availableTriggerId], references: [id])
+  workflowId         String @unique
+  // workflow              Workflow              @relation(fields: [workflowId], references: [id])
+  data               Json
+  mesured            Json
+}
 
+// model AvailableTriggerTypes {
+//   id      String    @id @default(uuid())
+//   name    String
+//   trigger Trigger[]
+// }
 
+// model AvailableNodeTypes {
+//   id    String  @id @default(uuid())
+//   name  String
+//   Nodes Nodes[]
+// }

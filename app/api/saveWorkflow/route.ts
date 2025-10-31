@@ -17,8 +17,8 @@ export async function POST(req: NextRequest) {
           id: body.id,
         },
         data: {
-          nodes: JSON.stringify(body.nodes),
-          edges: JSON.stringify(body.edges),
+          nodes:body.nodes,
+          edges:body.edges,
         },
       });
       return NextResponse.json({

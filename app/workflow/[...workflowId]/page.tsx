@@ -9,7 +9,6 @@ import {
   BackgroundVariant,
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
-import React from "react";
 import {
   type BuiltInNode,
   type NodeProps,
@@ -21,37 +20,40 @@ import { useSession } from "next-auth/react";
 import { useParams } from "next/navigation";
 import { Params } from "next/dist/server/request/params";
 import CustomSheet from "@/app/Components/customSheet";
+import { useRecoilState } from "recoil";
+import { nodesState } from "@/store/atom";
 
 const BiDirectionalTrigger = ({ data }: NodeProps<BuiltInNode>) => {
-    const params = useParams();
+  const params = useParams();
   return (
-    <div onClick={async()=>{
-      if(params.workflowId){
-     const res= await axios.post("http://localhost:3000/api/engine",{
-        id:params.workflowId[0],
-      })
-      console.log(res.data)
-    }
-    }}>
-
-    <div className=" pl-5 pb-5 text-sm font-light bg-white border rounded-r-xl rounded-l-4xl " onClick={()=>{
-    }}>
-         <div className="flex w-full pr-2 justify-end">
-        <CustomSheet title="" options={[""]}></CustomSheet>
+    <div
+      onClick={async () => {
+        if (params.workflowId) {
+          const res = await axios.post("http://localhost:3000/api/engine", {
+            id: params.workflowId[0],
+          });
+          console.log(res.data);
+        }
+      }}
+    >
+      <div
+        className=" pl-5 pb-5 text-sm font-light bg-white border rounded-r-xl rounded-l-4xl "
+        onClick={() => {}}
+      >
+        <div className="flex w-full pr-2 justify-end">
+          <CustomSheet title="" options={[""]}></CustomSheet>
+        </div>
+        <div className="pr-5">{data?.label}</div>
+        <Handle type="source" position={Position.Right} id="right" />
       </div>
-      <div className="pr-5">
-      {data?.label}
-      </div>
-      <Handle type="source" position={Position.Right} id="right" />
     </div>
-
-    </div>  );
+  );
 };
 
 const BiDirectionalNodes = ({ data }: NodeProps<BuiltInNode>) => {
   return (
     <div className=" pl-3 pb-5 pr-3 text-sm font-light bg-white border rounded-lg ">
-       <div className="flex w-full  justify-end">
+      <div className="flex w-full  justify-end">
         <CustomSheet title="" options={[""]}></CustomSheet>
       </div>
       {data?.label}
@@ -66,30 +68,14 @@ const nodeTypes = {
   BiDirectionalNodes: BiDirectionalNodes,
 };
 
-const initialNodes = [
-  {
-    id: "1",
-    position: { x: -200, y: 0 },
-    data: { label: "start" },
-    type: "bidirectionalTrigger",
-    sourcePosition: Position.Right,
-    targetPosition: Position.Left,
-    triggerType:"onclick"
-  },
-  {
-    id: "2",
-    position: { x: 0, y: 0 },
-    data: { label: "Node 2" },
-    type: "BiDirectionalNodes",
-    metadata:"https://webhook.site/7bfcf1bf-456a-4116-b9c4-cd89a2030825"
-  },
-];
+
 
 const initialEdges = [{ id: "1", source: "1", target: "2" }];
 
 export default function App() {
-  const [nodes, setNodes] = useState(initialNodes);
+  const [nodes, setNodes] = useRecoilState(nodesState)
   const [edges, setEdges] = useState(initialEdges);
+  console.log(nodes[0].triggerType)
   const session = useSession();
   const params = useParams();
   if (params.workflowId) {
@@ -98,15 +84,15 @@ export default function App() {
     }, []);
   }
   async function getWorkflow(params: Params) {
-    if(params.workflowId){
-    const res = await axios.post("http://localhost:3000/api/getWorkflow", {
-      id: params.workflowId[0],
-    });
-    if (res.data) {
-      setNodes(JSON.parse(res.data.nodes));
-      setEdges(JSON.parse(res.data.edges));
+    if (params.workflowId) {
+      const res = await axios.post("http://localhost:3000/api/getWorkflow", {
+        id: params.workflowId[0],
+      });
+      if (res.data) {
+        setNodes(res.data.nodes);
+        setEdges(res.data.edges);
+      }
     }
-  }
   }
   const onNodesChange = useCallback(
     (changes: any) =>
@@ -136,19 +122,23 @@ export default function App() {
               ...prev,
               {
                 id: Id.toString(),
-                position: { x: nodes[nodes.length-1].position.x+200, y:nodes[nodes.length-1].position.y },
+                position: {
+                  x: nodes[nodes.length - 1].position.x + 200,
+                  y: nodes[nodes.length - 1].position.y,
+                },
                 data: { label: `Node ${Id}` },
                 type: "BiDirectionalNodes",
-                metadata:""
+                metadata: "",
               },
             ]);
-            setEdges((prev:any)=>[
+            setEdges((prev: any) => [
               ...prev,
               {
-              id: Id.toString(),
-              source:(Id-1).toString(),
-              target:Id.toString()
-            }])
+                id: Id.toString(),
+                source: (Id - 1).toString(),
+                target: Id.toString(),
+              },
+            ]);
           }}
         >
           Add node
@@ -156,18 +146,18 @@ export default function App() {
         <div
           className=" p-10 w-fit"
           onClick={async () => {
-            if(params.workflowId){
-            const res = await axios.post(
-              "http://localhost:3000/api/saveWorkflow",
-              {
-                nodes: JSON.stringify(nodes),
-                edges: JSON.stringify(edges),
-                userID: session.data?.user?.email,
-                id: params.workflowId[0],
-              }
-            );
-            console.log(res.data);
-          }
+            if (params.workflowId) {
+              const res = await axios.post(
+                "http://localhost:3000/api/saveWorkflow",
+                {
+                  nodes: nodes,
+                  edges: edges,
+                  userID: session.data?.user?.email,
+                  id: params.workflowId[0],
+                }
+              );
+              console.log(res.data);
+            }
           }}
         >
           save
@@ -175,7 +165,6 @@ export default function App() {
       </div>
       <div style={{ width: "100vw", height: "100vh" }}>
         <ReactFlow
-     
           nodes={nodes}
           edges={edges}
           nodeTypes={nodeTypes}
